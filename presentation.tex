@@ -1,0 +1,625 @@
+\documentclass{beamer}
+\setbeamersize{text margin left=3mm,text margin right=3mm}
+
+\usepackage[backend=bibtex, natbib=true, style=authoryear]{biblatex}
+\addbibresource{bibliography.bib}
+
+\usepackage{amsmath, bm, amssymb}
+\usepackage{tcolorbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{listings}
+%New colors defined below
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+%Code listing style named "mystyle"
+\lstdefinestyle{mystyle}{
+  backgroundcolor=\color{backcolour}, commentstyle=\color{codegreen},
+  keywordstyle=\color{magenta},
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\tiny,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2
+}
+\lstset{style=mystyle}
+
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+    pdftitle={Overleaf Example},
+    pdfpagemode=FullScreen,
+    }
+\usepackage{multirow}
+\usetheme{Boadilla}
+\usecolortheme{seahorse}
+\newcommand{\thetab}{\boldsymbol{\theta}}
+\newcommand{\xb}{\boldsymbol{x}}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\title[\texttt{Effector}]{eXplainable AI (XAI) and \texttt{Effector}}
+\subtitle{Global Explainability Techniques on Tabular Data}
+\author[Gkolemis, Vasilis] % (optional)
+{Vasilis Gkolemis\inst{1,2}
+  % \and
+  % Theodore Dalamagas\inst{1} \and
+  % Christos Diou\inst{2} \and
+  % Eirini Ntoutsi\inst{3} \and
+  % \blue{Hubert Baniecki}\inst{5} \and
+  % \blue{Maximilian Muschalik}\inst{4} \and
+  % Bernd Bischl\inst{4} \and
+  % Julia Herbinger\inst{4} \and
+  % Giuseppe Casalicchio\inst{4}
+}
+
+\institute[ATH-HUA]{
+  \inst{1} ATHENA Research and Innovation Center
+  \and %
+  \inst{2} Harokopio University of Athens
+  % \and
+  % \inst{3} University of the Bundeswehr Munich
+  % \and
+  % \inst{4} Munich Center for Machine Learning (MCML), Department of Statistics, LMU Munich
+  % \and
+  % \inst{5} University of Warsaw
+}
+
+\date{April 2026}
+
+\AtBeginSection[]
+{
+  \begin{frame}
+    \frametitle{Program}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+\AtBeginSubsection[]
+{
+  \begin{frame}
+    \frametitle{Program}
+    \tableofcontents[currentsubsection]
+  \end{frame}
+}
+
+
+% ------------------------------------------------------------
+\begin{document}
+\frame{\titlepage}
+%---------------------------------------------------------
+
+
+\section{Intro to XAI}
+
+\begin{frame}
+  \frametitle{Data-Intensive Applications Meet Machine Learning}
+  \begin{itemize}
+  \item Data-intensive applications collect large amounts of data and need to extract value from it
+    \vspace{2mm}
+  \item Machine Learning (ML) is a natural fit:
+    \begin{itemize}
+    \item[\(\rightarrow\)] \textbf{Learn patterns} hidden in the data
+    \item[\(\rightarrow\)] \textbf{Make predictions} on new, unseen cases
+    \end{itemize}
+    \vspace{2mm}
+  \item Examples across domains:
+    \begin{itemize}
+    \item[\(\rightarrow\)] \textbf{Finance}: predict loan defaults from client history
+    \item[\(\rightarrow\)] \textbf{Healthcare}: predict disease risk from patient records
+    \item[\(\rightarrow\)] \textbf{Mobility}: predict bike rentals from weather and time
+    \end{itemize}
+  \end{itemize}
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+  \textbf{But:} modern ML models are \textit{black boxes} --- they predict well, but we don't know \textit{why}.
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{eXplainable AI (XAI)}
+  \begin{itemize}
+  \item XAI = techniques that explain \textit{why} a black-box model makes its predictions
+    \vspace{3mm}
+  \item XAI depends on the type of data:
+    \begin{itemize}
+    \item[\(\rightarrow\)] \textbf{Computer Vision}: which image regions drive the prediction?
+    \item[\(\rightarrow\)] \textbf{NLP}: which words drive the prediction?
+    \item[\(\rightarrow\)] \blue{\textbf{Tabular data}}: which features drive the prediction?
+    \item[\(\rightarrow\)] Others not covered here: time-series, graphs, etc.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{XAI for Computer Vision}
+  \(f_{ML}(\texttt{image}) \rightarrow \texttt{pcg\_is\_dog} \)
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.7\textwidth]{./figures/saliency_maps.jpg}
+  \end{figure}
+
+
+\end{frame}
+
+\begin{frame}
+  \frametitle{XAI for Natural Language Processing}
+  \(f_{ML}(\texttt{text\_prompt}) \rightarrow \texttt{text\_answer} \)
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{./figures/xai_nlp.png}
+  \end{figure}
+
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{XAI for Tabular Data}
+  \(f_{ML}(\texttt{features}) \rightarrow \texttt{bike\_rentals} \)
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{./figures/xai_tabular.png}
+  \end{figure}
+
+\end{frame}
+
+
+
+
+\section{XAI on Tabular Data}
+
+
+\begin{frame}
+  \frametitle{Why Tabular Data?}
+  \begin{itemize}
+    \item \textbf{It dominates real-world ML} \citep{chui2018notes}
+      \begin{itemize}
+        \item Finance, healthcare, logistics, research
+      \end{itemize}
+    \item \textbf{Strict explainability needs}
+      \begin{itemize}
+      \item Regulatory compliance (banking, medicine)
+      \end{itemize}
+    \item \textbf{Evolving with modern trends}
+      \begin{itemize}
+        \item TabPFN \citep{hollmann2022tabpfn}
+        \item TabTransformer \citep{huang2020tabtransformer}
+        \item Revisiting Deep Learning \citep{gorishniy2021revisiting}
+      \end{itemize}
+    \item \blue{\textbf{Allows for global (universal) explanations}}
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{Bike-sharing dataset}
+  \begin{itemize}
+  \item hourly count of bike-rentals (2011, 2012)
+  \item Design-matrix $X$:
+    \begin{itemize}
+    \item Seasonal information:
+      \begin{itemize}
+      \item year, month, day
+      \item hour
+      \item working day vs. non-working day
+      \end{itemize}
+    \item Weather information:
+      \begin{itemize}
+      \item temperature
+      \item humidity
+      \item windspeed
+      \end{itemize}
+    \end{itemize}
+  \item Target variable $Y$:
+    \begin{itemize}
+    \item bike-rentals per hour
+      \begin{itemize}
+      \item $Y_\mu = 189.5$
+      \item $Y_\sigma = 181.4$
+      \end{itemize}
+    \end{itemize}
+  \end{itemize}
+
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{The Model Predicts Well --- But How?}
+  \begin{itemize}
+  \item The model learned to predict \textbf{bike rentals} from \textbf{weather and time features}
+  \item It does so with good accuracy --- but \textbf{how} does it decide?
+  \end{itemize}
+  \vspace{3mm}
+  Natural questions a user would ask:
+  \begin{itemize}
+  \item[\(?\)] Is it mostly the \textbf{hour of the day} that drives rentals?
+  \item[\(?\)] Does \textbf{windspeed} really matter, or is it negligible?
+  \item[\(?\)] Do people rent more on \textbf{working days} or \textbf{weekends}?
+  \item[\(?\)] Is there a \textbf{combination} of features (e.g., warm weekend afternoons) that matters more than each alone?
+  \end{itemize}
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+  We need tools that \textbf{open the black box} and answer these questions.
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{Model Training and Explanation}
+  \begin{itemize}
+  \item We trained a Neural Network
+    \begin{itemize}
+    \item Any ML model could be used
+    \item Error: $\texttt{RMSE} \approx 45.35$ counts ($0.25 \, Y_\sigma$)
+    \end{itemize}
+    \vspace{2mm}
+  \item Why we need explanations:
+    \begin{itemize}
+    \item Verify insights on bike rentals
+    \item Guide discount strategies
+    \item Perform a sanity check on the model
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+
+\subsection{Global Effect}
+\begin{frame}
+  \frametitle{Global XAI --- Feature Effect}
+  \begin{itemize}
+  \item Feature Effect says how features influence the output
+  \end{itemize}
+  \begin{figure}[ht]
+    \centering
+    \only<1>{\includegraphics[width=0.6\textwidth]{./figures/01_bike_sharing_dataset_18_0.png}}
+    \only<2>{\includegraphics[width=0.6\textwidth]{./figures/01_bike_sharing_dataset_18_1.png}}
+    \only<3>{\includegraphics[width=0.6\textwidth]{./figures/01_bike_sharing_dataset_18_2.png}}
+    \only<4>{\includegraphics[width=0.6\textwidth]{./figures/01_bike_sharing_dataset_18_3.png}}
+    \only<5>{\includegraphics[width=0.6\textwidth]{./figures/01_bike_sharing_dataset_18_4.png}}
+  \end{figure}
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{What have we learned?}
+  \begin{itemize}
+  \item \textbf{Hour} is the most important feature
+    \begin{itemize}
+    \item Bike rentals peak at 08:00 and 17:00 (commuting hours)
+    \end{itemize}
+  \item \textbf{temperature} is the second most important feature
+    \begin{itemize}
+    \item People prefer to rent bikes in mild weather
+    \end{itemize}
+  \item \textbf{humidity} and \textbf{windspeed} are less important
+  \end{itemize}
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+  Let's focus more on the \textit{hour} feature!
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{Zooming in on \textit{hour}}
+  \begin{itemize}
+  \item The black line shows the \textbf{average} effect
+  \item The red lines show that \textbf{not everyone follows the average}
+    \begin{itemize}
+    \item Some instances deviate significantly
+    \end{itemize}
+  \end{itemize}
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.6\textwidth]{./figures/01_bike_sharing_dataset_20_1.png}
+  \end{figure}
+\end{frame}
+
+\subsection{Regional Effect}
+
+\begin{frame}
+  \frametitle{Why Regional Effects? --- One Answer Isn't Always Enough}
+  \begin{itemize}
+  \item A global effect gives \textbf{one answer for everyone}
+  \item But in real life, the same factor can affect people \textbf{differently}
+  \end{itemize}
+  \vspace{3mm}
+  Everyday examples:
+  \begin{itemize}
+  \item[\(\rightarrow\)] \textbf{Coffee and sleep}: a cup at 9am wakes most people up, but for some it has little effect
+  \item[\(\rightarrow\)] \textbf{Rain and traffic}: rain slows down city traffic, but barely changes rural roads
+  \item[\(\rightarrow\)] \textbf{Discounts and sales}: a 10\% discount boosts sales for regular customers, but not for luxury shoppers
+  \item[\(\rightarrow\)] \textbf{Hour and bike rentals}: commuters rent at 8am and 5pm, tourists rent around noon
+  \end{itemize}
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+  A \textbf{single global explanation hides these differences}.\\
+  We need explanations that \textbf{adapt to subgroups}.
+\end{frame}
+
+\begin{frame}
+  \frametitle{The Good News --- \texttt{Effector} Does This Automatically}
+  \begin{itemize}
+  \item You don't need to \textbf{guess} which subgroups matter
+  \item You don't need to \textbf{manually split} the data
+    \vspace{3mm}
+  \item \texttt{Effector} automatically:
+    \begin{itemize}
+    \item[\(\checkmark\)] Detects when a feature behaves \textbf{differently across subgroups}
+    \item[\(\checkmark\)] Finds the \textbf{most meaningful split} (e.g., working vs. non-working day)
+    \item[\(\checkmark\)] Produces a \textbf{separate explanation} for each subgroup
+    \end{itemize}
+    \vspace{3mm}
+  \item The result: instead of \textit{one blurry answer}, you get a \textbf{clear story per subgroup}
+  \end{itemize}
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+  Let's see how it works in practice.
+\end{frame}
+
+\begin{frame}
+  \frametitle{From One Curve to a Tree of Curves}
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_20_1.png}\\
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_28_0.png}
+    \hspace{2.7cm}
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_28_1.png}\\
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_29_0.png}
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_29_1.png}
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_29_2.png}
+    \includegraphics[width=0.24\textwidth]{./figures/01_bike_sharing_dataset_29_3.png}
+  \end{figure}
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{Regional Effects Tell a Story}
+  \begin{itemize}
+    \item \textbf{Working vs. Non-Working Days}
+    \begin{itemize}
+        \item \textbf{Working Days:} Peaks at 08:00 and 17:00 (commuting)
+        \item \textbf{Non-Working Days:} Peaks between 10:00–13:00 (sightseeing)
+    \end{itemize}
+    \item \textbf{Temperature Matters}
+    \begin{itemize}
+    \item On non-working days, people rent bikes only in mild weather
+    \item On working days, same pattern, but less pronounced
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Why Regional Explanations?}
+  \begin{itemize}
+    \item \textbf{Global explanations}
+    \begin{itemize}
+      \item \textit{Pro}: one universal answer for the whole model
+      \item \textit{Con}: oversimplify, can hide important patterns
+    \end{itemize}
+    \item \textbf{Local explanations}
+    \begin{itemize}
+      \item \textit{Pro}: precise, tailored to one instance
+      \item \textit{Con}: say nothing about the model as a whole
+    \end{itemize}
+    \item \textbf{Regional explanations}
+    \begin{itemize}
+      \item Combine several subgroups $\rightarrow$ cover the whole model
+      \item Each subgroup is more accurate than the global average
+    \end{itemize}
+  \end{itemize}
+  \noindent\makebox[\linewidth]{\rule{\paperwidth}{0.4pt}}
+  \textbf{Balance}: best of both worlds.
+\end{frame}
+
+
+\section{\texttt{Effector}}
+
+\begin{frame}
+  \frametitle{\texttt{Effector}}
+  \begin{figure}
+    \centering
+    \includegraphics[width=.6\textwidth]{./figures/effector_logo.png}
+  \end{figure}
+  \begin{itemize}
+  \item \texttt{Effector} is a Python package for XAI on tabular data
+  \item \blue{Part of the AIDAPT project}
+\item Authors:
+\begin{itemize}
+    \tiny % Change font size for the whole list
+    \item Vasilis Gkolemis, Theodore Dalamagas, Christos Diou
+      \begin{itemize}
+      \tiny
+      \item ATHENA Research and Innovation Center
+      \end{itemize}
+    \item Maximilian Muschalik, Bernd Bischl, Julia Herbinger, Giuseppe Casalicchio
+      \begin{itemize}
+      \tiny
+      \item Munich Center for Machine Learning (MCML), Department of Statistics, LMU Munich
+      \end{itemize}
+    \item Hubert Baniecki --- University of Warsaw
+    \item Eirini Ntoutsi --- University of the Bundeswehr Munich
+\end{itemize}
+
+\normalsize % Reset font size after the list
+  % \item Authors:
+  %   {\small % This makes everything inside it smaller
+  %   \begin{itemize}
+  %   \item Vasilis Gkolemis, Theodore Dalamagas, Christos Diou --- ATHENA Research and Innovation Center
+  %   \item Eirini Ntoutsi --- University of the Bundeswehr Munich
+  %   \item Maximilian Muschalik, Bernd Bischl, Julia Herbinger, Giuseppe Casalicchio --- Munich Center for Machine Learning (MCML), Department of Statistics, LMU Munich
+  %   \item Hubert Baniecki --- University of Warsaw
+  %   \end{itemize}
+  %   } % End small font
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Why \texttt{Effector}?}
+  A package was needed that:
+  \begin{enumerate}
+  \item Supports regional effect methods
+  \item Optimized for speed
+  \item Has a an easy-to-use API
+  \item Works with all ML frameworks
+  \item Easily extendable for research
+  \item Extensive documentation and testing
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Why \texttt{Effector} (1) --- Supports regional effect methods}
+  \begin{itemize}
+  \item The only package that supports regional effect methods
+  \end{itemize}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{./figures/effector_comparison.png}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Why \texttt{Effector} (2) --- Optimized for speed}
+  \begin{itemize}
+  \item \textit{Effector} is fast
+  \end{itemize}
+  \begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{./figures/efficiency_comparison.png}
+    \caption{\texttt{Effector} vs.~other packages}
+  \end{figure}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Why \texttt{Effector} (3) --- Has an easy-to-use API}
+
+\begin{lstlisting}[language=Python]
+# global effect
+g_method = effector.PDP(X, predict)          # inits the method
+g_method.plot(feature=i)                     # plots the global effect
+g_method.eval(feature=i, xs=...)             # evaluates the global effect
+
+# regional effect
+r_method = effector.RegionalPDP(X, predict)  # inits the method
+r_method.summary(feature=i)                  # summarizes all subregions
+r_method.plot(feature=i, node_idx=j)         # plots regional effect on node j
+r_method.eval(feature=i, node_idx=j, xs=...) # evaluates the regional effect on node j
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Why \texttt{Effector} (3) --- Has an easy-to-use API}
+
+\begin{lstlisting}[language=Python]
+# global effect
+effector.PDP(X, predict)                        # PDP
+effector.RHALE(X, predict, jacobian)            # RHALE
+effector.ShapDP(X, predict)                     # SHAP-DP
+
+# regional effect
+effector.RegionalPDP(X, predict)                # PDP
+effector.RegionalRHALE(X, predict, jacobian)    # RHALE
+effector.RegionalSHAPDP(X, predict)             # SHAP DP
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Why \texttt{Effector} (4) --- Works with all ML frameworks}
+\begin{itemize}
+\item Scikit learn
+\end{itemize}
+\begin{lstlisting}[language=Python]
+# model = RandomForestRegressor() # scikit learn model
+
+def predict(X):
+    return model.predict(X)
+\end{lstlisting}
+
+\begin{itemize}
+\item TabPFN
+\end{itemize}
+
+\begin{lstlisting}[language=Python]
+# model = TabPFNClassifier()
+
+def predict(X):
+    return model.predict_proba(X)
+\end{lstlisting}
+
+\begin{itemize}
+\item Keras, Tensorflow
+\end{itemize}
+\begin{lstlisting}[language=Python]
+# model = tf.keras.Sequential([
+#   tf.keras.layers.Dense(10, activation='relu'),
+#   tf.keras.layers.Dense(1)
+# ])
+
+def predict(X):
+    return model.predict(X)
+\end{lstlisting}
+\end{frame}
+
+
+\begin{frame}
+  \frametitle{Why \texttt{Effector} (5) --- Easily Extendable for Research}
+  \begin{itemize}
+  \item Built for maximum extensibility
+  \item Organized around clear abstractions
+  \item Creating a new partitioning method is simple:
+    \begin{itemize}
+    \item Subclass \texttt{SpacePartionerBase}
+    \item Implement your method
+    \item Use it with all regional effect methods
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Why \texttt{Effector} (6) --- Tested and Documented}
+  \begin{itemize}
+  \item \textbf{Comprehensive Documentation}
+    \begin{itemize}
+    \item Detailed guides
+    \item Fully documented API
+    \item Numerous synthetic examples
+    \item Many real-world examples
+    \end{itemize}
+  \item \textbf{Thorough Testing}
+    \begin{itemize}
+    \item Synthetic examples with analytical derivations used as tests
+    \item Over $90\%$ test coverage
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Thank You!}
+  \begin{itemize}
+  \item If you find this package useful, we’d appreciate your feedback and \blue{a star on GitHub}.
+  \item \textbf{Paper:} \href{https://arxiv.org/abs/2404.02629}{arxiv.org/abs/2404.02629}
+  \item \textbf{GitHub:} \href{https://github.com/givasile/effector}{github.com/givasile/effector}
+  \item \textbf{Docs:} \href{https://xai-effector.github.io/}{xai-effector.github.io}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+  \frametitle{References}
+  \printbibliography
+\end{frame}
+
+\end{document}
